@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronômetro Persistente 43.200h</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --accent: #10b981; /* Verde esmeralda para indicar atividade */
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            font-family: sans-serif;
+            color: var(--text-main);
+        }
+
+        .container {
+            text-align: center;
+            width: 95%;
+            max-width: 500px;
+        }
+
+        .countdown-wrapper {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .time-card {
+            background: var(--card-bg);
+            padding: 25px 10px;
+            border-radius: 15px;
+            border: 1px solid #334155;
+        }
+
+        .number {
+            display: block;
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.6;
+        }
+
+        button {
+            margin-top: 30px;
+            background: transparent;
+            border: 1px solid #475569;
+            color: #94a3b8;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2 id="status">CONTAGEM EM CURSO</h2>
+        
+        <div class="countdown-wrapper">
+            <div class="time-card">
+                <span class="number" id="days">00</span>
+                <span class="label">Dias</span>
+            </div>
+            <div class="time-card">
+                <span class="number" id="hours">00</span>
+                <span class="label">Horas</span>
+            </div>
+            <div class="time-card">
+                <span class="number" id="minutes">00</span>
+                <span class="label">Minutos</span>
+            </div>
+            <div class="time-card">
+                <span class="number" id="seconds">00</span>
+                <span class="label">Segundos</span>
+            </div>
+        </div>
+
+        <button onclick="resetTimer()">Resetar Cronômetro</button>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "countdown_target_date";
+        const TOTAL_HOURS = 43200;
+
+        function getTargetDate() {
+            let savedDate = localStorage.getItem(STORAGE_KEY);
+            
+            if (!savedDate) {
+                // Se não houver data salva, cria uma nova (Agora + 43.200h)
+                const durationInMs = TOTAL_HOURS * 60 * 60 * 1000;
+                const newTarget = new Date().getTime() + durationInMs;
+                localStorage.setItem(STORAGE_KEY, newTarget);
+                return newTarget;
+            }
+            return parseInt(savedDate);
+        }
+
+        function updateCountdown() {
+            const target = getTargetDate();
+            const now = new Date().getTime();
+            const distance = target - now;
+
+            if (distance <= 0) {
+                document.getElementById("status").innerText = "CONTAGEM FINALIZADA";
+                document.querySelectorAll(".number").forEach(el => el.innerText = "00");
+                localStorage.removeItem(STORAGE_KEY);
+                return;
+            }
+
+            const d = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = d.toString().padStart(2, '0');
+            document.getElementById("hours").innerText = h.toString().padStart(2, '0');
+            document.getElementById("minutes").innerText = m.toString().padStart(2, '0');
+            document.getElementById("seconds").innerText = s.toString().padStart(2, '0');
+        }
+
+        function resetTimer() {
+            if(confirm("Deseja reiniciar a contagem de 43.200 horas?")) {
+                localStorage.removeItem(STORAGE_KEY);
+                location.reload();
+            }
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+    </script>
+</body>
+</html>
